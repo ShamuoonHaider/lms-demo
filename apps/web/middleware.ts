@@ -2,16 +2,16 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // Routes that require authentication
-const protectedRoutes = ["/dashboard"];
+const protectedRoutes = ["/student", "/instructor", "/admin"];
 
 // Routes that should redirect to dashboard if already authenticated
-const authRoutes = ["/auth/login", "/auth/register", "/auth/reset-password"];
+const authRoutes = ["/login", "/register", "/reset-password"];
 
 // Role-based route access
 const roleBasedRoutes: Record<string, string[]> = {
-  student: ["/dashboard/student"],
-  instructor: ["/dashboard/instructor"],
-  admin: ["/dashboard/admin"],
+  student: ["/student"],
+  instructor: ["/instructor"],
+  admin: ["/admin"],
 };
 
 export function middleware(request: NextRequest) {
@@ -35,7 +35,7 @@ export function middleware(request: NextRequest) {
   // Protect dashboard routes
   if (protectedRoutes.some((route) => pathname.startsWith(route))) {
     if (!isAuthenticated) {
-      const loginUrl = new URL("/auth/login", request.url);
+      const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -46,8 +46,8 @@ export function middleware(request: NextRequest) {
       const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
 
       // Redirect to appropriate dashboard if accessing wrong role's route
-      if (!isAllowed && pathname !== "/dashboard") {
-        const roleDashboard = roleBasedRoutes[userRole]?.[0] || "/dashboard/student";
+      if (!isAllowed && !["/student", "/instructor", "/admin"].includes(pathname)) {
+        const roleDashboard = roleBasedRoutes[userRole]?.[0] || "/student";
         return NextResponse.redirect(new URL(roleDashboard, request.url));
       }
     }
@@ -56,7 +56,7 @@ export function middleware(request: NextRequest) {
   // Redirect authenticated users away from auth pages
   if (authRoutes.some((route) => pathname.startsWith(route))) {
     if (isAuthenticated && userRole) {
-      const dashboard = roleBasedRoutes[userRole]?.[0] || "/dashboard/student";
+      const dashboard = roleBasedRoutes[userRole]?.[0] || "/student";
       return NextResponse.redirect(new URL(dashboard, request.url));
     }
   }
@@ -65,5 +65,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/auth/:path*"],
+  matcher: ["/student/:path*", "/instructor/:path*", "/admin/:path*", "/login", "/register", "/reset-password"],
 };

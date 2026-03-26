@@ -11,8 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuthStore } from "@/store/auth-store";
-import { apiClient } from "@/lib/api-client";
+import { useAuthStore, mockRegister } from "@/store/auth-store";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -50,12 +49,19 @@ export default function RegisterPage() {
 
     try {
       const { confirmPassword, ...registerData } = data;
-      const response = await apiClient.post("/auth/register", registerData);
-      const { user, token } = response.data.data;
+      const { user, token } = await mockRegister(registerData);
       login(user, token);
-      router.push("/dashboard");
+      
+      // Redirect based on role
+      if (user.role === "instructor") {
+        router.push("/instructor");
+      } else if (user.role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/student");
+      }
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || "Registration failed. Please try again.");
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +159,7 @@ export default function RegisterPage() {
             <p className="text-sm text-center text-muted-foreground">
               Already have an account?{" "}
               <Link
-                href="/auth/login"
+                href="/login"
                 className="text-primary hover:underline font-medium"
               >
                 Sign in
