@@ -86,10 +86,10 @@ export const mockRegister = async (data: {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       isAuthenticated: false,
-      isLoading: true,
+      isLoading: false,
       login: (user, token) => {
         localStorage.setItem("access_token", token);
         set({ user, isAuthenticated: true, isLoading: false });
