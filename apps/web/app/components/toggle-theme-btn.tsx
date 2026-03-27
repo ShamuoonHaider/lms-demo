@@ -4,7 +4,7 @@ import { useContext, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { ThemeContext } from "../context/ThemeContext";
 
-const MAX_OFFSET = 19;
+const MAX_OFFSET = 28;
 
 export const ToggleThemeBtn = () => {
   const { theme, toggleTheme } = useContext(ThemeContext);
@@ -50,21 +50,21 @@ export const ToggleThemeBtn = () => {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className={`w-11 h-6 rounded-full p-0.5 relative cursor-pointer select-none transition-colors duration-300 ${
+      className={`w-15 h-8 rounded-full p-1 relative cursor-pointer select-none transition-colors duration-300 ${
         isDark ? "bg-gray-700" : "bg-gray-300"
       }`}
     >
       {/* Sun icon on the left (visible in dark mode, knob is on right) */}
       <Sun
-        size={12}
-        className={`absolute left-1 top-1/2 -translate-y-1/2 text-orange-500 transition-opacity duration-300 pointer-events-none ${
+        size={16}
+        className={`absolute left-1.5 top-1/2 -translate-y-1/2 text-orange-500 transition-opacity duration-300 pointer-events-none ${
           isDark ? "opacity-100" : "opacity-0"
         }`}
       />
 
       <Moon
-        size={12}
-        className={`absolute right-1 top-1/2 -translate-y-1/2 text-slate-600 transition-opacity duration-300 pointer-events-none ${
+        size={16}
+        className={`absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 transition-opacity duration-300 pointer-events-none ${
           isDark ? "opacity-0" : "opacity-100"
         }`}
       />
@@ -74,7 +74,7 @@ export const ToggleThemeBtn = () => {
           transform: `translateX(${offset}px)`,
           transition: isDragging ? "none" : "transform 0.3s ease",
         }}
-        className={`w-5 h-5 rounded-full pointer-events-none relative z-10 ${
+        className={`w-6 h-6 rounded-full pointer-events-none relative z-10 ${
           isDark ? "bg-indigo-100" : "bg-slate-600"
         }`}
       />
