@@ -21,12 +21,12 @@ export function Header({ title }: HeaderProps) {
   const { user, logout } = useAuthStore();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-6" style={{ zIndex: 30 }}>
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b px-6" style={{ backgroundColor: 'var(--secondary)' }}>
       <div className="flex-1">
         <h1 className="text-lg font-semibold">{title}</h1>
       </div>
 
-      <div className="flex items-center gap-4" style={{ position: 'relative', zIndex: 40 }}>
+      <div className="flex items-center gap-4">
         {/* Theme Toggle */}
         <ThemeToggle />
 
@@ -39,7 +39,7 @@ export function Header({ title }: HeaderProps) {
         {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex items-center gap-2 h-9 px-2" style={{ position: 'relative', zIndex: 50 }}>
+            <Button variant="ghost" className="flex items-center gap-2 h-9 px-2">
               <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-medium flex-shrink-0">
                 {user?.name?.charAt(0) || "U"}
               </div>
@@ -50,29 +50,24 @@ export function Header({ title }: HeaderProps) {
               <ChevronDown className="h-4 w-4 flex-shrink-0" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56" style={{ 
-            backgroundColor: 'var(--popover)', 
-            border: '1px solid var(--border)',
-            boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)',
-            zIndex: 99999
-          }}>
-            <DropdownMenuLabel className="font-normal">
+          <DropdownMenuContent align="end" sideOffset={8} avoidCollisions className="w-56 bg-popover border border-border shadow-2xl">
+            <DropdownMenuLabel className="font-normal bg-popover">
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
                 <p className="text-xs leading-none text-muted-foreground capitalize">{user?.email || "user@example.com"}</p>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem className="cursor-pointer bg-popover hover:bg-accent">
               <UserIcon className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuItem className="cursor-pointer bg-popover hover:bg-accent">
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive bg-popover hover:bg-accent">
               <LogOut className="mr-2 h-4 w-4" />
               <span>Log out</span>
             </DropdownMenuItem>

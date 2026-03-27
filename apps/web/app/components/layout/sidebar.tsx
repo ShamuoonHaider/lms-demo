@@ -80,10 +80,11 @@ export function Sidebar({ role, className }: SidebarProps) {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed left-0 top-0 z-40 h-screen w-64 border-r bg-background transition-transform lg:translate-x-0",
+          "fixed left-0 top-0 z-40 h-screen w-64 border-r lg:translate-x-0",
           isMobileOpen ? "translate-x-0" : "-translate-x-full",
           className
         )}
+        style={{ backgroundColor: 'var(--secondary)' }}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
@@ -98,18 +99,22 @@ export function Sidebar({ role, className }: SidebarProps) {
           <nav className="flex-1 space-y-1 p-4">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+              // Only mark as active if exact match for dashboard, or starts with for sub-pages
+              const isActive = item.href === `/${role}` 
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150",
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                      ? "text-white"
+                      : "text-muted-foreground hover:bg-[#424242] hover:text-white"
                   )}
+                  style={isActive ? { backgroundColor: '#424242' } : {}}
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
