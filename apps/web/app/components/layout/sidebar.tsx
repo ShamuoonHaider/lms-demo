@@ -3,11 +3,11 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   BookOpen,
   LayoutDashboard,
   MessageSquare,
-  Calendar,
   GraduationCap,
   Settings,
   LogOut,
@@ -16,7 +16,6 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 
 const studentNavItems = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
@@ -49,13 +48,29 @@ interface SidebarProps {
 export function Sidebar({ role, className }: SidebarProps) {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    checkDarkMode();
+
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const navItems =
     role === "student"
       ? studentNavItems
       : role === "instructor"
-      ? instructorNavItems
-      : adminNavItems;
+        ? instructorNavItems
+        : adminNavItems;
 
   return (
     <>
@@ -82,14 +97,23 @@ export function Sidebar({ role, className }: SidebarProps) {
         className={cn(
           "fixed left-0 top-0 z-40 h-screen w-64 border-r lg:translate-x-0",
           isMobileOpen ? "translate-x-0" : "-translate-x-full",
-          className
+          className,
         )}
-        style={{ backgroundColor: 'var(--secondary)' }}
+        style={{ backgroundColor: "var(--secondary)" }}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-14 items-center border-b px-4">
-            <Link href={role === "student" ? "/student" : role === "instructor" ? "/instructor" : "/admin"} className="flex items-center gap-2 font-bold text-lg">
+            <Link
+              href={
+                role === "student"
+                  ? "/student"
+                  : role === "instructor"
+                    ? "/instructor"
+                    : "/admin"
+              }
+              className="flex items-center gap-2 font-bold text-lg"
+            >
               <BookOpen className="h-6 w-6" />
               <span>LMS</span>
             </Link>
@@ -100,9 +124,10 @@ export function Sidebar({ role, className }: SidebarProps) {
             {navItems.map((item) => {
               const Icon = item.icon;
               // Only mark as active if exact match for dashboard, or starts with for sub-pages
-              const isActive = item.href === `/${role}` 
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
+              const isActive =
+                item.href === `/${role}`
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
 
               return (
                 <Link
@@ -111,10 +136,20 @@ export function Sidebar({ role, className }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150",
                     isActive
-                      ? "text-white"
-                      : "text-muted-foreground hover:bg-[#424242] hover:text-white"
+                      ? isDark
+                        ? "text-white"
+                        : "text-foreground"
+                      : isDark
+                        ? "text-muted-foreground hover:bg-[#424242] hover:text-white"
+                        : "text-muted-foreground hover:bg-[#EBEBEB] hover:text-foreground",
                   )}
-                  style={isActive ? { backgroundColor: '#424242' } : {}}
+                  style={
+                    isActive && isDark
+                      ? { backgroundColor: "#424242" }
+                      : isActive
+                        ? { backgroundColor: "#EBEBEB" }
+                        : {}
+                  }
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
@@ -129,7 +164,11 @@ export function Sidebar({ role, className }: SidebarProps) {
               <Settings className="h-4 w-4 mr-2" />
               Settings
             </Button>
-            <Button variant="ghost" className="w-full justify-start text-destructive" size="sm">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-destructive"
+              size="sm"
+            >
               <LogOut className="h-4 w-4 mr-2" />
               Logout
             </Button>
