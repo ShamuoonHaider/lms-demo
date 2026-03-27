@@ -50,24 +50,24 @@ export function Header({ title }: HeaderProps) {
               <ChevronDown className="h-4 w-4 flex-shrink-0" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 bg-popover">
-            <DropdownMenuLabel className="font-normal">
+          <DropdownMenuContent align="end" className="w-56 bg-popover border border-border shadow-xl">
+            <DropdownMenuLabel className="font-normal bg-popover">
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
                 <p className="text-xs leading-none text-muted-foreground capitalize">{user?.email || "user@example.com"}</p>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem className="cursor-pointer bg-popover hover:bg-accent">
               <UserIcon className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuItem className="cursor-pointer bg-popover hover:bg-accent">
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive">
+            <DropdownMenuSeparator className="bg-border" />
+            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive bg-popover hover:bg-accent">
               <LogOut className="mr-2 h-4 w-4" />
               <span>Log out</span>
             </DropdownMenuItem>
