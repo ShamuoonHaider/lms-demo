@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuthStore, mockRegister } from "@/store/auth-store";
+import { useAuthStore } from "@/store/auth-store";
+import { apiClient } from "@/lib/api-client";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -49,8 +50,11 @@ export default function RegisterPage() {
 
     try {
       const { confirmPassword, ...registerData } = data;
-      const { user, token } = await mockRegister(registerData);
-      login(user, token);
+      const response = await apiClient.post("/auth/register", registerData);
+      const { user } = response.data.data;
+      
+      // Store user info in Zustand (tokens are in httpOnly cookies)
+      login(user, "cookie");
       
       // Redirect based on role
       if (user.role === "instructor") {
@@ -61,7 +65,7 @@ export default function RegisterPage() {
         router.push("/student");
       }
     } catch (err: any) {
-      setError(err.message || "Registration failed. Please try again.");
+      setError(err.response?.data?.error?.message || "Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }

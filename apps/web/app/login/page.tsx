@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuthStore, mockLogin } from "@/store/auth-store";
+import { useAuthStore } from "@/store/auth-store";
+import { apiClient } from "@/lib/api-client";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -39,8 +40,11 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const { user, token } = await mockLogin(data.email, data.password);
-      login(user, token);
+      const response = await apiClient.post("/auth/login", data);
+      const { user } = response.data.data;
+      
+      // Store user info in Zustand (tokens are in httpOnly cookies)
+      login(user, "cookie");
       
       // Redirect based on role
       if (user.role === "instructor") {
@@ -51,7 +55,7 @@ export default function LoginPage() {
         router.push("/student");
       }
     } catch (err: any) {
-      setError(err.message || "Login failed. Please try again.");
+      setError(err.response?.data?.error?.message || "Login failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -124,16 +128,6 @@ export default function LoginPage() {
             </p>
           </CardFooter>
         </form>
-
-        {/* Demo Credentials */}
-        <div className="p-4 border-t bg-muted/30">
-          <p className="text-xs font-medium text-center mb-2">Demo Credentials (any password):</p>
-          <div className="text-xs space-y-1 text-muted-foreground">
-            <p><strong>Student:</strong> student@lms.demo</p>
-            <p><strong>Instructor:</strong> instructor@lms.demo</p>
-            <p><strong>Admin:</strong> admin@lms.demo</p>
-          </div>
-        </div>
       </Card>
     </div>
   );

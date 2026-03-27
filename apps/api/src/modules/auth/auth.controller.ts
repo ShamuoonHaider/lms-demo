@@ -4,6 +4,21 @@ import { registerSchema, loginSchema, forgotPasswordSchema } from "./auth.schema
 import { AppError } from "@/middleware/error-handler.js";
 import type { AuthRequest } from "@/types/index.js";
 
+const TOKEN_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+};
+
+function setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
+  res.cookie("accessToken", accessToken, {
+    ...TOKEN_OPTIONS,
+    maxAge: 15 * 60 * 1000, // 15 minutes
+  });
+  res.cookie("refreshToken", refreshToken, TOKEN_OPTIONS);
+}
+
 export async function register(
   req: Request,
   res: Response,
@@ -14,9 +29,11 @@ export async function register(
 
     const result = await authService.register(validatedData);
 
+    setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken);
+
     res.status(201).json({
       success: true,
-      data: result,
+      data: { user: result.user },
       message: "Registration successful",
     });
   } catch (error) {
@@ -34,9 +51,11 @@ export async function login(
 
     const result = await authService.login(validatedData);
 
+    setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken);
+
     res.status(200).json({
       success: true,
-      data: result,
+      data: { user: result.user },
       message: "Login successful",
     });
   } catch (error) {
@@ -58,9 +77,11 @@ export async function refreshToken(
 
     const tokens = await authService.refreshToken(refreshToken);
 
+    setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+
     res.status(200).json({
       success: true,
-      data: tokens,
+      data: { accessToken: tokens.accessToken },
     });
   } catch (error) {
     next(error);
@@ -73,7 +94,8 @@ export async function logout(
   next: NextFunction
 ): Promise<void> {
   try {
-    // Clear refresh token cookie
+    // Clear cookies
+    res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
 
     res.status(200).json({

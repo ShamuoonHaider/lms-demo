@@ -7,42 +7,31 @@ export const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // Send cookies with requests
 });
-
-// Request interceptor to add auth token
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("access_token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
 // Response interceptor to handle token refresh
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config as any;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
-        const response = await axios.post(`${API_BASE_URL}/auth/refresh`, null, {
-          withCredentials: true,
-        });
+        const response = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          null,
+          { withCredentials: true }
+        );
 
-        const { token } = response.data.data;
-        localStorage.setItem("access_token", token);
-
-        originalRequest.headers.Authorization = `Bearer ${token}`;
+        // Token is set in cookie by backend, just retry the request
         return apiClient(originalRequest);
       } catch (refreshError) {
-        localStorage.removeItem("access_token");
-        window.location.href = "/auth/login";
+        // Clear any local auth state
+        localStorage.removeItem("auth-storage");
+        window.location.href = "/login";
         return Promise.reject(refreshError);
       }
     }
