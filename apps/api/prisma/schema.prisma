@@ -71,6 +71,7 @@ model User {
   department    Department?     @relation("departments", fields: [departmentId], references: [id])
   gradedSubmissions Submission[] @relation("gradedSubmissions")
   quizAttempts  QuizAttempt[]
+  adminDepartments Department[] @relation("deptAdmins")
 
   @@index([email])
   @@index([role])
@@ -165,7 +166,7 @@ model Enrollment {
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
+  lessonProgress LessonProgress[]
 
   @@unique([userId, courseId])
   @@index([userId])
@@ -244,7 +245,7 @@ model Quiz {
 
   course     Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   questions  Question[]
-  attempts   QuizAttempt[]
+  quizAttempts   QuizAttempt[]
 
   @@index([courseId])
 }
