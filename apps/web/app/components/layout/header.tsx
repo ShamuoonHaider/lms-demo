@@ -3,7 +3,7 @@
 import { Bell, User, ChevronDown, LogOut, Settings, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/store/auth-store";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ToggleThemeBtn } from "@/components/toggle-theme-btn";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,9 +27,6 @@ export function Header({ title }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-4">
-        {/* Theme Toggle */}
-        <ThemeToggle />
-
         {/* Notifications */}
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
@@ -50,11 +47,16 @@ export function Header({ title }: HeaderProps) {
               <ChevronDown className="h-4 w-4 flex-shrink-0" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={8} avoidCollisions className="w-56 bg-popover border border-border shadow-2xl">
+          <DropdownMenuContent align="end" sideOffset={8} avoidCollisions className="w-72 bg-popover border border-border shadow-2xl">
             <DropdownMenuLabel className="font-normal bg-popover">
-              <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
-                <p className="text-xs leading-none text-muted-foreground capitalize">{user?.email || "user@example.com"}</p>
+              <div className="flex items-center justify-between w-full">
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
+                  <p className="text-xs leading-none text-muted-foreground capitalize">{user?.email || "user@example.com"}</p>
+                </div>
+                <div className="scale-75 origin-right">
+                  <ToggleThemeBtn />
+                </div>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-border" />
