@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -14,6 +14,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { isAuthenticated, user } = useAuthStore();
   const [isChecking, setIsChecking] = useState(true);
 
@@ -30,7 +31,17 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
     if (!isChecking && !isAuthenticated) {
       router.push("/login");
     }
-  }, [isAuthenticated, isChecking, router]);
+
+    // Redirect to correct dashboard based on role
+    if (!isChecking && isAuthenticated && user?.role) {
+      const expectedPath = `/${user.role}`;
+      if (user.role !== "dept_admin" && user.role !== "super_admin") {
+        if (pathname === "/dashboard" || pathname === "/student" && user.role !== "student") {
+          router.push(expectedPath);
+        }
+      }
+    }
+  }, [isAuthenticated, isChecking, router, user, pathname]);
 
   if (isChecking || !isAuthenticated) {
     return (

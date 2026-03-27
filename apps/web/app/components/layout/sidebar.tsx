@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,32 +13,32 @@ import {
   LogOut,
   Bell,
   Menu,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 const studentNavItems = [
-  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/student/courses", label: "My Courses", icon: BookOpen },
-  { href: "/dashboard/student/calendar", label: "Calendar", icon: Calendar },
-  { href: "/dashboard/student/grades", label: "Grades", icon: GraduationCap },
-  { href: "/dashboard/student/messages", label: "Messages", icon: MessageSquare },
+  { href: "/student", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/student/courses", label: "My Courses", icon: BookOpen },
+  { href: "/student/assignments", label: "Assignments", icon: FileText },
+  { href: "/student/grades", label: "Grades", icon: GraduationCap },
+  { href: "/student/messages", label: "Messages", icon: MessageSquare },
+  { href: "/student/notifications", label: "Notifications", icon: Bell },
 ];
 
 const instructorNavItems = [
-  { href: "/dashboard/instructor", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/instructor/courses", label: "My Courses", icon: BookOpen },
-  { href: "/dashboard/instructor/assignments", label: "Assignments", icon: GraduationCap },
-  { href: "/dashboard/instructor/messages", label: "Messages", icon: MessageSquare },
-  { href: "/dashboard/instructor/analytics", label: "Analytics", icon: Calendar },
+  { href: "/instructor", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/instructor/courses", label: "My Courses", icon: BookOpen },
+  { href: "/instructor/assignments", label: "Assignments", icon: FileText },
+  { href: "/instructor/messages", label: "Messages", icon: MessageSquare },
 ];
 
 const adminNavItems = [
-  { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/admin/users", label: "Users", icon: GraduationCap },
-  { href: "/dashboard/admin/courses", label: "Courses", icon: BookOpen },
-  { href: "/dashboard/admin/analytics", label: "Analytics", icon: Calendar },
-  { href: "/dashboard/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/users", label: "Users", icon: GraduationCap },
+  { href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 interface SidebarProps {
@@ -86,7 +88,7 @@ export function Sidebar({ role, className }: SidebarProps) {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-14 items-center border-b px-4">
-            <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
+            <Link href={role === "student" ? "/student" : role === "instructor" ? "/instructor" : "/admin"} className="flex items-center gap-2 font-bold text-lg">
               <BookOpen className="h-6 w-6" />
               <span>LMS</span>
             </Link>
@@ -118,10 +120,6 @@ export function Sidebar({ role, className }: SidebarProps) {
 
           {/* Footer */}
           <div className="border-t p-4 space-y-2">
-            <Button variant="ghost" className="w-full justify-start" size="sm">
-              <Bell className="h-4 w-4 mr-2" />
-              Notifications
-            </Button>
             <Button variant="ghost" className="w-full justify-start" size="sm">
               <Settings className="h-4 w-4 mr-2" />
               Settings
