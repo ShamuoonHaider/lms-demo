@@ -56,7 +56,20 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-/* Ensure dropdowns have proper background */
+/* Fix dropdown z-index - must be higher than sidebar (z-40) and header (z-30) */
 [data-radix-popper-content-wrapper] {
-  z-index: 50 !important;
+  z-index: 99999 !important;
+  position: fixed !important;
+}
+
+/* Ensure dropdown content has proper background and is always visible */
+[data-radix-popper-content-wrapper] [data-side] {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25) !important;
+}
+
+/* Dark mode specific fix */
+.dark [data-radix-popper-content-wrapper] [data-side] {
+  background-color: #18181b !important;
 }
